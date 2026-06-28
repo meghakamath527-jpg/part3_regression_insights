@@ -1,0 +1,183 @@
+# Residual Analysis Report
+**Project:** Store Performance Regression Analysis  
+**Final Model:** M6 — Multiple Linear Regression (15 predictors)  
+**Dependent Variable:** `monthly_sales`  
+**Dataset:** 80 stores × 4 months = 320 observations  
+
+---
+
+## 1. Predicted Sales & Residual Calculation
+
+The final model (M6 — MLR) generates a predicted monthly sales figure for each of the 320 store-month records using the equation:
+
+```
+Monthly_Sales (Predicted)  =  83,070.60
+  +  1.2355  × marketing_spend
+  +  27.4234 × footfall
+  −  41,645  × avg_discount_pct
+  +  3,437.98 × staff_count
+  +  3,004.91 × inventory_availability_pct
+  −  3,432.03 × competitor_distance_km
+  +  12,326.42 × customer_rating
+  +  16,994.99 × holiday_flag
+  +  3,053.86  × month_num
+  +  10,114.18 × region_North
+  +  21,161.90 × region_South
+  +  25,581.79 × region_West
+  −  11,788.30 × store_type_Mall
+  −  44,579.79 × store_type_Residential
+  −  24,301.92 × store_type_High Street
+```
+
+Residuals are then computed as:
+
+```
+Residual  =  Actual Monthly Sales  −  Predicted Monthly Sales
+```
+
+A **positive residual** means the store performed *better* than the model expected.  
+A **negative residual** means the store performed *worse* than the model expected.
+
+### Overall Residual Summary
+
+| Metric | Value |
+|---|---|
+| Mean residual | 0.00 (by construction — OLS property) |
+| Std deviation of residuals | 39,044 |
+| RMSE | 40,059 |
+| Observations with \|Std. Residual\| > 2 | 12 of 320 (3.75%) |
+| Observations with \|Std. Residual\| > 3 | 2 of 320 (0.63%) |
+
+The near-zero count of extreme outliers (only 2 beyond ±3 standard deviations) and the symmetry of residuals around zero confirm the model is well-specified with no systematic directional bias.
+
+---
+
+## 2. Top 5 Largest Positive Residuals
+
+These are stores where **actual sales significantly exceeded what the model predicted**, based on observable characteristics.
+
+| Rank | Store | Month | Store Type | Region | Actual Sales | Predicted | Residual | Std. Residual |
+|---|---|---|---|---|---|---|---|---|
+| 1 | STR-1058 | Feb 2025 | High Street | East | 870,937 | 759,333 | **+111,604** | +2.79 |
+| 2 | STR-1028 | Apr 2025 | Mall | East | 713,611 | 614,519 | **+99,092** | +2.47 |
+| 3 | STR-1073 | Mar 2025 | Residential | East | 813,317 | 724,432 | **+88,885** | +2.22 |
+| 4 | STR-1051 | Feb 2025 | Airport | East | 787,716 | 700,153 | **+87,563** | +2.19 |
+| 5 | STR-1030 | Feb 2025 | Residential | West | 820,519 | 736,664 | **+83,855** | +2.09 |
+
+### Business Interpretation — Positive Residuals
+
+**STR-1058 (High Street, East, Feb 2025) — +111,604**  
+The largest positive residual in the dataset. This East-region High Street store outperformed its prediction by over 111K in February. With 8,961 footfall, 24 staff, and a 4.0 customer rating, its observable characteristics are solid but not exceptional. The model, which already accounts for footfall and region, cannot explain this surplus. The most likely explanation is an unmeasured local factor — a nearby competitor closure, a local event, a promotional campaign specific to this store, or an unusual product mix that month. This store appears to have a structural advantage not captured in the dataset.
+
+**STR-1028 (Mall, East, Apr 2025) — +99,092**  
+A Mall store with relatively low footfall (4,063) and a small staff (12 people) significantly outperformed its prediction. For a Mall store, the model predicts relatively modest sales given these inputs. The fact that actual sales were 99K higher suggests the store may have had an exceptionally high basket size or conversion rate — both variables absent from the dataset. A pop-up event, seasonal clearance, or premium product drive could explain this.
+
+**STR-1073 (Residential, East, Mar 2025) — +88,885**  
+A Residential store operating in a holiday month (holiday_flag = 1), with 8,300 footfall, 21 staff, and a strong 4.3 customer rating. The model accounts for all of these — yet it still under-predicts by 88,885. The holiday uplift coefficient in the model (+16,995) appears to under-capture the benefit for this particular store, suggesting its customer base responds to seasonal events more strongly than the average store in the dataset.
+
+**STR-1051 (Airport, East, Feb 2025) — +87,563**  
+An Airport store with above-average customer rating (4.8 — highest in this top-5 list) and modest footfall (6,389). Airport stores are the reference category for store type and therefore receive no dummy adjustment. The strong residual here suggests that customer satisfaction at airport locations has a stronger sales multiplier than the average rating coefficient (+12,326/point) implies — possibly because airport customers have higher average transaction values or less price sensitivity.
+
+**STR-1030 (Residential, West, Feb 2025) — +83,855**  
+A West-region Residential store with high footfall (8,434), strong customer rating (4.7), and no holiday uplift. The model already gives West stores a +25,582 premium over East. Despite this, the store over-delivers by 83,855. Two months in a row (the dataset covers Jan–Apr), this store consistently performs above prediction — suggesting a location advantage, loyal customer base, or local demographic not reflected in the regional dummy variable.
+
+---
+
+## 3. Top 5 Largest Negative Residuals
+
+These are stores where **actual sales significantly fell short of what the model predicted**, given their observable characteristics.
+
+| Rank | Store | Month | Store Type | Region | Actual Sales | Predicted | Residual | Std. Residual |
+|---|---|---|---|---|---|---|---|---|
+| 1 | STR-1023 | Feb 2025 | Mall | South | 627,172 | 764,503 | **−137,331** | −3.43 |
+| 2 | STR-1017 | Mar 2025 | High Street | West | 685,379 | 808,772 | **−123,393** | −3.08 |
+| 3 | STR-1007 | Feb 2025 | Mall | West | 800,452 | 913,542 | **−113,090** | −2.82 |
+| 4 | STR-1012 | Jan 2025 | Residential | West | 595,468 | 707,323 | **−111,856** | −2.79 |
+| 5 | STR-1060 | Jan 2025 | Mall | West | 721,079 | 802,866 | **−81,787** | −2.04 |
+
+### Business Interpretation — Negative Residuals
+
+**STR-1023 (Mall, South, Feb 2025) — −137,331 ⚠ Largest outlier**  
+The single largest residual in the entire dataset (std. residual = −3.43, beyond the ±3 threshold). The model predicted 764,503 but actual sales were only 627,172. This February observation for STR-1023 had marketing_spend of 141,540 — more than double the dataset median (55,433). The model awards a positive coefficient to marketing spend (+1.24/), so this high spend *pushed the prediction up*. But the sales return did not materialise. This strongly suggests the marketing investment was ineffective or poorly targeted for this store-month. It could also indicate an operational issue — supply disruption, temporary closure, or staff absence — that temporarily suppressed sales regardless of marketing.
+
+**STR-1017 (High Street, West, Mar 2025) — −123,393**  
+A West-region High Street store in a holiday month with high footfall (9,628) and 20 staff. The model predicts 808,772 — boosted by the West region premium (+25,582), the holiday flag (+16,995), and high footfall. Despite all these favourable inputs, actual sales were 123K lower. The unusually large competitor_distance_km for this store (19.01 km — one of the highest in the dataset) may be a misleading indicator. The model applies a negative coefficient to distance (−3,432/km), making the prediction lower — but 19km is so extreme it may represent a data recording issue rather than a true lack of nearby competition. More likely, a specific local event, temporary access restriction, or extreme weather in that month suppressed sales that the model cannot account for.
+
+**STR-1007 (Mall, West, Feb 2025) — −113,090**  
+This is the same store that had an anomalously high marketing_spend of 172,416 in February — the highest single marketing figure in the entire dataset. The model's marketing coefficient (+1.24/) generates a predicted uplift of ~214K from spend alone, inflating the prediction. In reality, such extreme spend levels likely reflect a campaign with diminishing or zero returns — the linear model cannot capture this diminishing returns effect and consequently over-predicts substantially. This is a classic case where the linear assumption breaks down for extreme predictor values.
+
+**STR-1012 (Residential, West, Jan 2025) — −111,856**  
+A West Residential store in January with above-average marketing_spend (138,856 — second highest in dataset), 17 staff, and 5,145 footfall. Again, the elevated marketing spend drives an inflated prediction. The January timing is also relevant — January is often a period of consumer restraint after December spending, and the model (with its ordinal month variable) does not fully capture this post-holiday demand drop. The combination of high predicted spend returns and a suppressive post-holiday consumer environment likely explains this residual.
+
+**STR-1060 (Mall, West, Jan 2025) — −81,787**  
+A Mall store in West with 9,908 footfall and 22 staff — both strong inputs that drive the model's prediction to 802,866. The actual 721,079 in January sales may reflect the same post-holiday consumer pullback noted above. High footfall does not always translate to purchases — January visitors may be browsing or returning purchases rather than buying, a behavioural nuance the model cannot detect.
+
+---
+
+## 4. Pattern Analysis — Is the Model Systematically Biased?
+
+### Mean Residual by Store Type
+
+| Store Type | Mean Residual | Std Dev | Count |
+|---|---|---|---|
+| Airport | 0 | 42,270 | 28 |
+| High Street | 0 | 37,391 | 116 |
+| Mall | 0 | 42,494 | 76 |
+| Residential | 0 | 38,055 | 100 |
+
+Mean residuals are effectively zero for all store types — confirming **no systematic directional bias by store type**. However, Mall and Airport stores have the highest residual standard deviations (42K+), meaning the model's predictions are *less precise* for these types. This suggests Mall and Airport stores have more variability in performance that the current predictors cannot fully explain — likely because footfall quality (transaction value, conversion rate) differs more across these store types than across High Street or Residential stores.
+
+### Mean Residual by Region
+
+| Region | Mean Residual | Std Dev | Count |
+|---|---|---|---|
+| East | 0 | 41,096 | 104 |
+| North | 0 | 34,052 | 64 |
+| South | 0 | 39,683 | 60 |
+| West | 0 | 40,317 | 92 |
+
+Again, all means are zero — **no regional bias**. North has the lowest residual variance (34K), meaning the model predicts North-region stores most precisely. East has the highest spread (41K), which may reflect greater heterogeneity in East-region stores not captured by the single regional dummy.
+
+### Key Patterns in the Extreme Residuals
+
+**Under-prediction pattern (positive residuals — model too conservative):**
+- Concentrated in **East-region** stores (4 of top 5)
+- Stores with **high customer ratings** (4.3–4.8 range)
+- Months with **moderate footfall** where the basket size or conversion may be unusually high
+- The model's East-region baseline (reference category) may be held down by poorer-performing East stores, making it systematically conservative for the better East stores
+
+**Over-prediction pattern (negative residuals — model too optimistic):**
+- Concentrated in **West-region stores** (3 of top 5) — despite the West premium being the highest regional coefficient
+- Months with **extreme marketing spend** (STR-1023: 141K, STR-1007: 172K, STR-1012: 138K) where linear returns break down
+- **January observations** — suggesting a post-holiday demand suppression the ordinal month variable cannot capture
+- **Holiday months** where the model's uniform +16,995 uplift may overestimate performance for stores whose customer base is less responsive to holidays
+
+---
+
+## 5. Does the Model Under-Predict or Over-Predict Certain Store Types?
+
+### Conclusion: No systematic type-level bias, but precision varies
+
+The model does **not** systematically over-predict or under-predict any store type or region — the mean residuals are zero across all groups, which is the expected property of OLS regression with group dummies included.
+
+**However, two conditional patterns warrant attention:**
+
+**1. High-marketing-spend months are over-predicted.**  
+Three of the five largest negative residuals belong to store-months with marketing spend above 138,000 — well beyond the dataset median of 55,433. The linear coefficient (+1.24/) implicitly assumes each additional pound of marketing yields the same return, which is unrealistic. In reality, marketing exhibits diminishing returns — the first 50K of spend is more productive than the next 90K. A log-transformed or quadratic marketing term would likely reduce these large negative residuals.
+
+**2. East-region stores with high ratings are under-predicted.**  
+The model uses East as the regional reference category. The East dummy absorbs the *average* East-region performance, which is pulled down by lower-performing East stores. Individually strong East stores — particularly those with ratings above 4.0 — are consistently under-predicted. This suggests the rating coefficient (+12,326/point) may be insufficient to fully explain the performance of top-rated East stores, or that an interaction term between region and rating would improve model fit.
+
+### Summary Recommendation
+
+The model is unbiased at the aggregate level and suitable for forecasting across the full store portfolio. For operational use, predictions should be treated with wider confidence bands for:
+- **Mall and Airport stores** (higher residual variance)
+- **Any store-month with marketing spend above 100,000** (linear assumption breaks down)
+- **January observations** (post-holiday suppression not fully captured)
+- **High-rating East-region stores** (model is systematically conservative)
+
+For the next model iteration, consider:
+1. Log-transforming `marketing_spend` to capture diminishing returns
+2. Adding an interaction term `region × customer_rating`
+3. Including a January dummy or seasonal index to capture post-holiday effects
+4. Adding basket size or average transaction value as a predictor if data becomes available
